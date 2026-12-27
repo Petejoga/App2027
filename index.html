@@ -1,0 +1,134 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 — The Year of Growth</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2027"><meta name="theme-color" content="#131a2e">
+<style>
+:root{--bg:#131a2e;--card:#1d2742;--line:#33405f;--tx:#eef0f6;--mut:#a5aec6;--gold:#e3b35a;--sky:#7fb4e0;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(80px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:auto;padding:16px}h1,h2,h3{font-family:"Iowan Old Style",ui-serif,Georgia,serif;margin:20px 0 8px;line-height:1.2}
+.c{background:var(--card);border-radius:12px;padding:12px;margin:8px 0;overflow-wrap:anywhere}small{color:var(--mut)}
+button,input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+input,select,textarea{width:100%}button{cursor:pointer}.p{background:var(--gold);color:#1a1405;border:0;font-weight:600}
+.row{display:flex;gap:8px;align-items:center}.row>.g{flex:1}.done .g{opacity:.5;text-decoration:line-through}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);flex:none}label{display:block;font-size:14px;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button,.chips button{border:0;background:none;color:var(--mut)}nav button{flex:1;font-size:13px}nav .on,.chips .on{color:var(--gold);font-weight:700}
+.chips{display:flex;overflow-x:auto;gap:4px}.chips button{white-space:nowrap}
+.yr{display:grid;grid-template-columns:repeat(13,1fr);gap:4px}.yr i{aspect-ratio:1;border-radius:3px;background:var(--line)}.yr .now{outline:2px solid var(--sky)}
+progress{width:100%;accent-color:var(--gold)}svg{width:100%;height:90px}.warn{border-left:4px solid var(--gold)}
+</style></head><body><main id="m"></main><nav id="n"></nav>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date),add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},uid=()=>Math.random().toString(36).slice(2,9);
+const DW=['dom','seg','ter','qua','qui','sex','sab'],WK='seg,ter,qua,qui,sex',ALL=WK+',sab,dom';
+function seed(){
+const T=(time,title,days,pri='Média',min='')=>({id:uid(),time,title,days,date:'',pri,min,note:''});
+const tasks=[T('05:55','Bíblia: 1 versículo + lição','seg','Deus primeiro','s'),T('07:05','Bíblia + oração','ter,qua,qui,sex','Deus primeiro','s'),T('08:30','Bíblia, oração e descanso','sab,dom','Deus primeiro','s'),
+T('12:15','Italiano 10 min (se o trabalho permitir)',WK,'Média','s'),T('14:30','Vendas: 15 min + exercício (se o trabalho permitir)','ter,qui'),
+T('19:00','Negócio: bloco de 2h','seg,qua','Alta'),T('19:00','Academia / condicionamento leve','ter,qui,sex','Alta'),
+T('20:30','Negócio: 1 ação (ligar, orçar, contatar)','ter,qui','Alta','s'),T('21:15','Canto 15 min','seg,ter,qua,qui','Média','s'),
+T('21:35','Futebol: estudo tático ou scanning 15 min','seg,qua'),T('21:35','Leitura 15 min','ter,qui'),T('22:00','Desacelerar. Dormir 22:30–23:00',WK,'Alta'),
+T('15:00','Ir ver a namorada: tempo protegido','sab','Alta'),T('11:00','Gravar 1–2 vídeos de futebol','dom'),T('17:00','Revisão semanal (20 min)','dom','Alta')];
+const G=(area,title,due,ms)=>({id:uid(),area,title,due,ms});
+const goals=[G('Fé','Ler a Bíblia todos os dias com entendimento','2027-12-31','30 dias com reflexão\n90 dias\n180 dias\n365 dias'),
+G('Futebol','Pronto para testes semi-pro (40+ min)','2027-05-31','Liberação médica\n30 min aeróbico leve confortável\nTreino com bola sem sintomas\n40 min de jogo liberado\nInscrever-se em um teste'),
+G('Negócio','Um negócio por 12 meses','2027-12-31','Avaliar 3 ideias\nEscolher 1\nLLC e seguro\nPrimeiro cliente\nProcessos que outra pessoa execute'),
+G('Negócio','US$4.000 de receita em um mês','2027-12-31','US$500\nUS$1.000\nUS$2.000\nUS$4.000'),
+G('Finanças','Guardar +US$8.000 e quitar o carro mais rápido','2027-12-31','US$2.000\nUS$4.000\nUS$6.000\nUS$8.000'),
+G('Finanças','Caminho para casa própria','2027-12-31','Checar crédito\nConversar com um lender\nDefinir meta de entrada'),
+G('Conteúdo','10 mil seguidores e comentário de um jogador famoso','2027-12-31','1.000\n2.500\n5.000\n10.000\nComentário recebido'),
+G('Saúde','Composição corporal, rumo a ~83 kg sem pressa','2027-12-31','Check-up 1º semestre\nCheck-up 2º semestre\n12 semanas de academia'),
+G('Canto','Cantar músicas inteiras com conforto','2027-12-31','Descobrir extensão\nAfinar notas\nSustentar notas\n1ª música completa'),
+G('Italiano','Sobreviver 1 semana sozinho na Itália','2027-12-31','Saudações e comida\nTransporte e hotel\nEmergências\nConversa de 5 min'),
+G('Vendas','Trilha de vendas de 12 meses','2027-12-31','Trimestre 1\nTrimestre 2\nTrimestre 3\nTrimestre 4'),
+G('Educação','Curso (engenharia, HVAC ou construção)','2027-09-30','Comparar 3 cursos\nMatrícula\nConclusão'),
+G('Educação','Notary Public em Massachusetts','2027-06-30','Ler requisitos oficiais (mass.gov)\nEnviar pedido\nJuramento'),
+G('Educação','Ler 2 livros além da Bíblia','2027-12-31','Livro 1\nLivro 2'),
+G('Viagem','2 viagens nos EUA','2027-12-31','Orçamento\nViagem 1\nViagem 2')];
+return{v:1,tasks,goals,days:{},logs:{},med:false,backup:''}}
+let S,view='hoje',sec='money',day=today(),edit=null,q='';
+try{S=JSON.parse(localStorage.g27)}catch(e){}if(!S)S=seed();
+const save=()=>{try{localStorage.g27=JSON.stringify(S)}catch(e){alert('Não foi possível salvar. Exporte um backup.')}};
+// Campos: chave|rótulo|tipo (ou opções separadas por vírgula)
+const C={
+money:['Dinheiro','date|Data|date;type|Tipo|Salário/1099,Receita negócio,Despesa negócio,Despesa pessoal,Poupança 2027,Fundo emergência,Fundo casa,Extra no carro,Reserva impostos;amount|Valor US$|number;note|Descrição'],
+car:['Carro','date|Data|date;balance|Saldo devedor US$|number'],
+leads:['Clientes','date|Data|date;name|Nome;stage|Etapa|Lead,Contatado,Orçamento,Cliente,Perdido;value|Valor US$|number;note|Próximo passo'],
+ideas:['Ideias de negócio','name|Ideia;demand|Demanda 1-5|number;capital|Cabe em US$1–3 mil 1-5|number;time|Cabe no tempo 1-5|number;scale|Permite equipe 1-5|number;note|Pesquisa, preço e concorrentes'],
+posts:['Instagram','date|Data|date;title|Post / hook;format|Formato|Reel POV,Desafio,Skills,Vida 8-5,Treino,Jornada;status|Status|Ideia,Agendado,Publicado;views|Views|number;likes|Likes|number;comments|Comentários|number;shares|Shares|number;saves|Saves|number;followers|Seguidores totais|number'],
+health:['Corpo','date|Data|date;weight|Peso kg|number;sleep|Sono h|number;workout|Treino|Nenhum,Academia,Cardio leve,Futebol,Mobilidade;minutes|Minutos|number;symptom|Sintomas|Nenhum,Dor no peito,Desmaio/tontura,Falta de ar incomum,Palpitações,Ansiedade/pânico;note|Nutrição e recuperação'],
+medical:['Consultas','date|Data|date;title|Consulta / exame;note|Orientação do médico'],
+match:['Jogos estudados','date|Data|date;player|Jogador|Ødegaard,Bellingham,Bruno Fernandes,De Bruyne,Eu;note|O que aprendi (scanning, linhas, defesa, transição)'],
+learn:['Aprendizado','date|Data|date;area|Área|Italiano,Canto,Vendas,Livro,Curso,Notary;minutes|Minutos|number;score|Autoavaliação 1-10|number;note|Notas e lições'],
+travel:['Viagens','date|Data|date;dest|Destino;budget|Orçamento US$|number;saved|Já guardado US$|number;status|Status|Ideia,Planejando,Reservado,Concluída;note|Checklist de reservas']};
+const F=k=>C[k][1].split(';').map(f=>f.split('|'));
+const rows=k=>k=='tasks'?S.tasks:k=='goals'?S.goals:k=='reviews'?(S.logs.reviews||=[]):(S.logs[k]||=[]);
+C.tasks=['Tarefa','time|Hora|time;title|Tarefa;days|Dias (seg,ter,qua,qui,sex,sab,dom)|text;date|Ou só nesta data|date;pri|Prioridade|Média,Alta,Deus primeiro;min|Dia mínimo? (s)|text;note|Nota'];
+C.goals=['Meta','area|Área;title|Meta;due|Prazo|date;ms|Marcos (um por linha; "x " = feito)|area'];
+C.reviews=['Revisões','date|Data|date;type|Tipo|Semanal,Mensal,Anual;did|O que conquistei?|area;miss|O que negligenciei?|area;up|O que melhorou?|area;fix|O que ajustar?|area;top|3 prioridades a seguir|area'];
+function form(k){const r=edit&&edit.k==k?rows(k).find(x=>x.id==edit.id)||{}:{};
+return`<form class="c" data-k="${k}">${F(k).map(([n,l,t='text'])=>{const v=r[n]??(n=='date'&&k!='tasks'?today():'');
+return`<label>${l}${t=='area'?`<textarea name="${n}" rows="3">${E(v)}</textarea>`:t.includes(',')?`<select name="${n}">${t.split(',').map(o=>`<option${o==v?' selected':''}>${o}</option>`).join('')}</select>`:`<input name="${n}" type="${t}" step="any" value="${E(v)}">`}</label>`}).join('')}<p><button class="p">${r.id?'Salvar alterações':'Adicionar'}</button></p></form>`}
+const open=(k,label)=>edit&&edit.k==k?form(k):`<button data-a="edit" data-k="${k}">${label}</button>`;
+function list(k){const l=rows(k).filter(r=>JSON.stringify(r).toLowerCase().includes(q.toLowerCase())).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+return l.map(r=>`<div class="c"><div class="row"><div class="g">${F(k).filter(f=>r[f[0]]).map(([n,l])=>`<small>${l.split(' (')[0]}:</small> ${E(r[n])}`).join('<br>')}${k=='ideas'?`<br><b>Nota: ${['demand','capital','time','scale'].reduce((a,n)=>a+ +r[n],0)}/20</b>`:''}</div></div><button data-a="edit" data-k="${k}" data-id="${r.id}">Editar</button> <button data-a="del" data-k="${k}" data-id="${r.id}">Apagar</button></div>`).join('')||'<p><small>Nada registrado ainda. Adicione o primeiro item acima.</small></p>'}
+const tasksOn=d=>{const w=DW[new Date(d+'T12:00').getDay()],s=S.days[d]||{};return S.tasks.filter(t=>(t.date?t.date==d:(t.days||'').toLowerCase().replace('á','a').includes(w))&&!(s.skip||{})[t.id]&&(!s.min||t.min=='s')).sort((a,b)=>a.time.localeCompare(b.time))};
+const score=d=>{const t=tasksOn(d),x=(S.days[d]||{}).done||{};return t.length?t.filter(i=>x[i.id]).length/t.length:0};
+const sum=(t,m='')=>rows('money').filter(r=>t.includes(r.type)&&r.date.startsWith(m)).reduce((a,r)=>a+ +r.amount,0);
+const usd=n=>'US$'+Math.round(n).toLocaleString('en-US');
+const bar=(l,v,max,t)=>`<div>${l}: <b>${t}</b><progress max="${max}" value="${Math.max(0,v)}"></progress></div>`;
+const chart=(a,l)=>a.length<2?'':`<div class="c"><small>${l}: ${a[0]} → ${a.at(-1)}</small><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="#7fb4e0" stroke-width="1" points="${a.map((v,i)=>`${i*100/(a.length-1)},${38-(v-Math.min(...a))/(Math.max(...a)-Math.min(...a)||1)*36}`).join(' ')}"/></svg></div>`;
+const series=(k,f)=>rows(k).filter(r=>r[f]).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>+r[f]);
+function summary(m){const ds=Object.keys(S.days).filter(d=>d.startsWith(m)),n=ds.filter(d=>Object.values(S.days[d].done||{}).some(Boolean)).length,rev=sum('Receita negócio',m),exp=sum('Despesa negócio',m),w=series('health','weight'),f=series('posts','followers');
+return`<div class="c">Dias com ação: <b>${n}</b><br>Receita ${usd(rev)}, despesas ${usd(exp)}, lucro <b>${usd(rev-exp)}</b><br>Guardado: ${usd(sum(['Poupança 2027','Fundo emergência','Fundo casa'],m))}<br>Peso inicial → atual: ${w.length?w[0]+' → '+w.at(-1)+' kg':'sem registro'}<br>Seguidores inicial → atual: ${f.length?f[0]+' → '+f.at(-1):'sem registro'}<br>${S.goals.map(g=>`${E(g.title)}: ${pct(g)}%`).join('<br>')}</div>`}
+const pct=g=>{const m=(g.ms||'').split('\n').filter(x=>x.trim());return m.length?Math.round(100*m.filter(x=>x.startsWith('x ')).length/m.length):0};
+const M=new Date().getFullYear()<2027?0:new Date().getMonth();
+const phases=(t,a)=>`<h3>${t}</h3>`+a.map(([h,b,on])=>`<details class="c"${on?' open':''}><summary>${h}</summary>${b}</details>`).join('');
+const V={
+hoje(){const d=S.days[day]||{},t=tasksOn(day),done=d.done||{},start=new Date('2027-01-01T12:00'),wk=Math.floor((new Date()-start)/6048e5);
+const verse=['Um dia perdido não é fracasso. Recomece hoje.','Deus primeiro, depois o próximo passo.','Constância vale mais que perfeição.'];
+return`<h1>2027: The Year of Growth</h1><small>Faith. Discipline. Purpose. Progress.</small><p>${verse[new Date().getDate()%3]}</p>
+<div class="row"><button data-a="day" data-n="-1">‹</button><input class="g" type="date" id="day" value="${day}"><button data-a="day" data-n="1">›</button></div>
+<label class="row"><input type="checkbox" data-a="min"${d.min?' checked':''}> Dia mínimo (só o essencial)</label>
+${bar('Dia',score(day),1,Math.round(score(day)*100)+'%')}${bar('Últimos 7 dias',[0,1,2,3,4,5,6].reduce((a,i)=>a+score(add(day,-i)),0),7,Math.round([0,1,2,3,4,5,6].reduce((a,i)=>a+score(add(day,-i)),0)/.07)+'%')}
+${new Date(day+'T12:00').getDay()%6?'<small>07:23 saída. 08:00–17:00 trabalho. ~18:00 casa.</small>':''}
+${t.map(x=>`<div class="c row${done[x.id]?' done':''}"><input type="checkbox" data-a="done" data-id="${x.id}"${done[x.id]?' checked':''} aria-label="Concluir"><div class="g">${E(x.time)} ${E(x.title)}<br><small>${E(x.pri)} ${E(x.note)}</small></div><button data-a="later" data-id="${x.id}" aria-label="Passar para amanhã">Adiar</button><button data-a="edit" data-k="tasks" data-id="${x.id}" aria-label="Editar">✎</button></div>`).join('')}
+${open('tasks','Nova tarefa')}
+<label>Reflexão: o que Deus me ensinou e como aplico?<textarea id="ref" rows="4">${E(d.ref)}</textarea></label>
+<h3>Hábitos nesta semana</h3><div class="c">${['Bíblia','Italiano','Canto','Futebol','Academia','Leitura','Gravar','Negócio'].map(h=>{let a=0,b=0;for(let i=0;i<7;i++){const k=add(day,-i);tasksOn(k).filter(x=>x.title.includes(h)).forEach(x=>{b++;if((S.days[k]||{}).done?.[x.id])a++})}return`${h=='Gravar'?'Conteúdo':h}: ${a}/${b}`}).join('<br>')}</div>
+<h3>Seu ano, semana a semana</h3><div class="yr">${Array.from({length:52},(_,i)=>{let a=0;for(let j=0;j<7;j++)a+=score(add('2027-01-01',i*7+j));return`<i title="Semana ${i+1}" class="${i==wk?'now':''}"${a?` style="background:rgba(227,179,90,${.25+a/9})"`:''}></i>`}).join('')}</div>
+<h3>Próximos prazos</h3>${S.goals.slice().sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3).map(g=>`<div class="c">${E(g.title)}<br><small>${E(g.due)}</small></div>`).join('')}<div class="c"><small>2027-01-15</small><br>Imposto estimado 1099 do 4º tri de 2026 (confirme com seu contador)</div>`},
+metas(){return`<h1>Metas</h1>${bar('Progresso geral',S.goals.reduce((a,g)=>a+pct(g),0),S.goals.length*100||1,Math.round(S.goals.reduce((a,g)=>a+pct(g),0)/(S.goals.length||1))+'%')}${open('goals','Nova meta')}`+S.goals.map(g=>`<div class="c"><h3>${E(g.title)}</h3><small>${E(g.area)}, até ${E(g.due)}</small>${bar('Progresso',pct(g),100,pct(g)+'%')}${(g.ms||'').split('\n').map((m,i)=>m.trim()?`<label class="row"><input type="checkbox" data-a="ms" data-id="${g.id}" data-i="${i}"${m.startsWith('x ')?' checked':''}> ${E(m.replace(/^x /,''))}</label>`:'').join('')}<button data-a="edit" data-k="goals" data-id="${g.id}">Editar</button> <button data-a="del" data-k="goals" data-id="${g.id}">Apagar</button></div>`).join('')},
+dados(){const m=today().slice(0,7);let h='';
+if(sec=='money'){const inc=sum(['Salário/1099','Receita negócio']),out=sum(['Despesa pessoal','Despesa negócio','Poupança 2027','Fundo emergência','Fundo casa','Extra no carro','Reserva impostos']),s=sum(['Poupança 2027','Fundo emergência','Fundo casa']),rv=sum('Receita negócio',m),car=series('car','balance');
+h=`<div class="c">${bar('Meta de poupança (inclui casa e emergência)',s,8000,usd(s)+' de US$8,000')}${bar('Receita do negócio no mês',rv,4000,usd(rv)+' de US$4,000')}Lucro no mês: <b>${usd(rv-sum('Despesa negócio',m))}</b><br>Saldo não alocado: <b>${usd(inc-out)}</b><br>Emergência: ${usd(sum('Fundo emergência'))}. Casa: ${usd(sum('Fundo casa'))}<br>Impostos reservados: ${usd(sum('Reserva impostos'))}<br>Carro: ${car.length?usd(car.at(-1)):'registre o saldo em Carro'}<br><small>Lance cada dólar uma vez só. Poupança é só dinheiro novo de 2027.</small></div><div class="c">Orçamento do mês: entrou ${usd(sum(['Salário/1099','Receita negócio'],m))}, gastou ${usd(sum(['Despesa pessoal','Despesa negócio'],m))}</div>`}
+if(sec=='car')h=chart(series('car','balance'),'Saldo do carro');
+if(sec=='health')h=(rows('health').some(r=>r.symptom&&r.symptom!='Nenhum'&&r.date>=add(today(),-7))?'<div class="c warn"><b>Sintoma registrado nos últimos 7 dias.</b> Pare o treino intenso e fale com seu médico. Dor no peito, desmaio ou falta de ar forte: ligue 911.</div>':'')+chart(series('health','weight'),'Peso (kg)')+chart(series('health','sleep'),'Sono (h)');
+if(sec=='posts'){const p=rows('posts').filter(r=>r.status=='Publicado'),e=r=>+r.likes+ +r.comments+ +r.shares+ +r.saves,b=p.slice().sort((a,b)=>e(b)-e(a))[0];h=chart(series('posts','followers'),'Seguidores')+chart(series('posts','views'),'Views')+(b?`<div class="c">Melhor post: <b>${E(b.title)}</b> (${e(b)} interações)</div>`:'')+`<div class="c">No mês: ${p.filter(r=>r.date.startsWith(m)).length} posts, ${p.filter(r=>r.date.startsWith(m)).reduce((a,r)=>a+ +r.views,0)} views</div>`}
+if(sec=='leads')h='<details class="c"><summary>LLC, preço e scripts</summary>Checklist: nome, registro da LLC em Massachusetts, EIN, conta separada, seguro, licenças da cidade.<br>Preço: (horas × custo da mão de obra + materiais + deslocamento) ÷ (1 − margem desejada).<br>Script: “Oi, sou o Pete. Ajudo empresas e famílias da região com [serviço]. O que mais incomoda no atendimento que vocês têm hoje?”<br>Marketing: Google Business Profile, indicações, grupos locais, visitas a comércios.</details>';
+return`<h1>Centros</h1><div class="chips">${Object.keys(C).filter(k=>!['tasks','goals','reviews'].includes(k)).map(k=>`<button data-a="sec" data-k="${k}" class="${k==sec?'on':''}">${C[k][0]}</button>`).join('')}</div>${h}${form(sec)}<input id="q" placeholder="Buscar (Enter)" value="${E(q)}">${list(sec)}`},
+planos(){const f=[['Jan: base','Com liberação: caminhada ou bike leve 3×20 min (conversa fácil), força 2× corpo inteiro, mobilidade, toques e passes. Scanning: olhar por cima do ombro antes de cada passe.'],['Fev: construir','Aeróbico 3×25–30 min, força 2–3×. Rondos, receber de meio-perfil entre cones, chamar a cor atrás antes do domínio. Posicionamento: sombra no passe central.'],['Mar: futebol','Intensidade só se o médico liberar. Intervalos moderados, jogos reduzidos curtos, reação de 5 s após perder a bola.'],['Abr: jogo','Jogo controlado 20 → 30 → 40 min, uma semana mais leve antes dos testes. Transições defesa-ataque.']];
+return`<h1>Planos</h1><div class="c warn"><label class="row"><input type="checkbox" data-a="med"${S.med?' checked':''}> Tenho liberação médica para treino intenso e testes</label>${S.med?'Siga os limites que o médico definiu.':'Sem liberação: apenas o que seu médico já permitiu. Nada de alta intensidade nem testes.'}<br>Pare na hora com dor no peito, desmaio, falta de ar incomum ou palpitações. Nunca force; emergência: 911.</div>`+
+phases('Futebol (jan–abr)',f.map((x,i)=>[x[0],x[1],i==M]))+'<div class="c">Semana: ter força A + bola; qui aeróbico + scanning; sex força B + defesa. Seg e qua: vídeo tático (scanning, entrelinhas, linhas de passe, proteger o centro, pós-perda, transição). Domingo: revisar.</div>'+
+phases('Canto (4× por semana, grave 1× e dê nota)',[['Mês 1','Respiração baixa (inspire 4, solte em “sss” 12), postura, lip trills, achar notas confortáveis.'],['Mês 2','Afinar com nota de piano, ecoar 3 notas, bater palmas no ritmo.'],['Mês 3','Sustentar 8 s, “ma-me-mi-mo-mu”, escalas de 5 notas.'],['Mês 4+','Uma música inteira por vez: frasear, gravar, comparar.']].map((x,i)=>[x[0],x[1]+' Nunca grite nem cante com dor ou rouquidão.',i==Math.min(M,3)]))+
+phases('Italiano (fale em voz alta; teste-se cobrindo a tradução)',[['Saudações','Buongiorno (bu-on-DJOR-no): bom dia. Mi chiamo Pete: me chamo Pete.'],['Comida','Vorrei un caffè: queria um café. Il conto, per favore: a conta. Sono allergico a…: sou alérgico a… Senza maiale né pesce: sem porco nem peixe.'],['Transporte','Un biglietto per Roma: uma passagem. A che ora parte?: que horas sai?'],['Hotel','Ho una prenotazione: tenho reserva.'],['Compras','Quanto costa?: quanto custa?'],['Direções','Dov’è la stazione?: onde é a estação? A destra, a sinistra: direita, esquerda.'],['Emergências','Aiuto!: socorro! Ho bisogno di un medico: preciso de médico. Ligue 112.']].map((x,i)=>[x[0],x[1]+'<br>Semana: diálogo de 3 min. Fim do mês: autoavaliação em Aprendizado.',i==M%7]))+
+phases('Vendas (um tema por mês)',['Comunicação','Psicologia do cliente','Necessidades','Perguntas','Objeções','Negociação','Fechamento','Follow-up','Relacionamento','B2B','Serviços','Revisão e roleplay'].map((x,i)=>[`${i+1}. ${x}`,`Exercício semanal: aplique ${x.toLowerCase()} em 3 conversas reais, anote o que funcionou e reescreva uma frase.`,i==M]))},
+revisao(){return`<h1>Revisão</h1><h3>Este mês</h3>${summary(today().slice(0,7))}<small>Ajuste sugerido: escolha a meta mais atrasada e dê a ela um bloco fixo no próximo mês. Se o mês pesou, reduza o volume, não o sono. Registre o plano como revisão Mensal.</small><h3>Ano de 2027</h3>${summary('2027')}<h3>Nova revisão (domingo)</h3>${form('reviews')}${list('reviews')}<h3>Backup e lembretes</h3><div class="c">Último backup: ${S.backup||'nunca'}<p><button class="p" data-a="exp">Exportar backup</button> <button data-a="ics">Lembretes no Calendário</button></p><label>Importar backup<input type="file" id="imp" accept=".json"></label></div>`}};
+function draw(){$('#m').innerHTML=V[view]();$('#n').innerHTML=Object.entries({hoje:'Hoje',metas:'Metas',dados:'Centros',planos:'Planos',revisao:'Revisão'}).map(([k,l])=>`<button data-a="go" data-k="${k}" class="${k==view?'on':''}">${l}</button>`).join('')}
+async function file(name,text,type){const f=new File([text],name,{type});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){return false}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();return true}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,k,id,n,i}=b.dataset,d=()=>S.days[day]||=({done:{},skip:{}});
+if(a=='go'){view=k;edit=null;q=''}else if(a=='sec'){sec=k;edit=null;q=''}else if(a=='day')day=add(day,+n);
+else if(a=='done')(d().done||={})[id]=b.checked;else if(a=='min')d().min=b.checked;else if(a=='med')S.med=b.checked;
+else if(a=='later'){const t=S.tasks.find(x=>x.id==id);(d().skip||={})[id]=1;S.tasks.push({...t,id:uid(),date:add(day,1),note:'adiada'})}
+else if(a=='ms'){const g=S.goals.find(x=>x.id==id),m=g.ms.split('\n');m[i]=b.checked?'x '+m[i]:m[i].replace(/^x /,'');g.ms=m.join('\n')}
+else if(a=='edit')edit={k,id};else if(a=='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para apagar';return}const l=rows(k);l.splice(l.findIndex(x=>x.id==id),1)}
+else if(a=='exp'){if(await file(`backup-2027-${today()}.json`,JSON.stringify(S),'application/json'))S.backup=today()}
+else if(a=='ics'){const ev=(d,t,title,r)=>`BEGIN:VEVENT\r\nUID:${uid()}@g27\r\nDTSTAMP:20261227T000000Z\r\nDTSTART:${d}T${t}00\r\nDURATION:PT15M\r\nRRULE:${r}\r\nSUMMARY:${title}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${title}\r\nTRIGGER:PT0M\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+file('lembretes-2027.ics','BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:g27\r\n'+ev('20270101','0705','Bíblia e oração','FREQ=DAILY')+ev('20270103','1700','Revisão semanal','FREQ=WEEKLY')+ev('20270111','1215','Marcar check-up médico','FREQ=MONTHLY;INTERVAL=6')+'END:VCALENDAR','text/calendar');return}
+else return;save();draw();if(a=='edit')$(`form[data-k="${k}"]`)?.scrollIntoView()});
+document.addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.k,v=Object.fromEntries(new FormData(e.target)),l=rows(k),old=edit&&edit.k==k&&l.find(x=>x.id==edit.id);if(old)Object.assign(old,v);else l.push({id:uid(),...v});edit=null;save();draw()});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id=='day'&&t.value){day=t.value;draw()}if(t.id=='ref'){(S.days[day]||={done:{}}).ref=t.value;save()}if(t.id=='q'){q=t.value;draw()}
+if(t.id=='imp'){try{const x=JSON.parse(await t.files[0].text());if(x.v!=1||!Array.isArray(x.tasks)||!Array.isArray(x.goals)||!x.days||!x.logs)throw 0;if(confirm('Substituir os dados atuais por este backup?')){S=x;save();draw()}}catch(err){alert('Arquivo de backup inválido.')}}});
+draw();navigator.storage?.persist?.();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
